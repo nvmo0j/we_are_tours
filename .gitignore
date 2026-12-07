@@ -1,0 +1,20 @@
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editors / IDEs
+.vscode/
+.idea/
+*.swp
+
+# Local database files and dumps (keep the schema script, not live data)
+*.db
+*.sqlite
+*.sqlite3
+*.bak
+*.log
+
+# Secrets / connection settings
+.env
+*.cnf
