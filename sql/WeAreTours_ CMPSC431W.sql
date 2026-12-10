@@ -18,6 +18,18 @@ CREATE TABLE EMPLOYEE
     FOREIGN KEY(SUPERVISOR_ID) REFERENCES EMPLOYEE(EMPLOYEE_ID)
 );
 
+-- drivers reports to monroe hayes, tour guides report to kaiser craig
+-- avaliable for overtime: gabrielle valentine, akari pacheco, reid ho
+-- not avaliable for overtime: luisa randall, maryam acosta, angela steele
+INSERT INTO EMPLOYEE VALUES ('38763', 'Kaiser Craig', '65 Main St, State College, PA', '1980-05-12', '2010-06-01', 145000.00, '814-555-1234', '814-555-5678', 'Administration', FALSE, NULL, NULL, 0, NULL); -- top of the company
+INSERT INTO EMPLOYEE VALUES ('47368', 'Monroe Hayes', '015 Oak St, Miami, FL', '1987-12-05', '2014-08-18', 120000.00, '305-555-9876', '305-555-4321', 'Administration', FALSE, NULL, NULL, 0, '38763'); -- reports to kaiser craig
+INSERT INTO EMPLOYEE VALUES ('02872', 'Luisa Randall', '1226 Oak Ave, Los Angeles, CA', '1985-11-23', '2012-09-15', 65000.00, '213-555-9876', '213-555-4321', 'Tour Guide', FALSE, NULL, NULL, 1850, '38763');
+INSERT INTO EMPLOYEE VALUES ('62832', 'Gabrielle Valentine', '76 Pine St, New York, NY', '1990-02-14', '2015-04-20', 60000.00, '212-555-2468', '212-555-1357', 'Tour Guide', TRUE, '2023-05-10', 'Approved for overtime during holiday season.', 2150, '38763');
+INSERT INTO EMPLOYEE VALUES ('92297', 'Akari Pacheco', '89 Birch St, Denver, CO', '1991-03-22', '2017-06-30', 61500.00, '303-555-2468', '303-555-1357', 'Tour Guide', TRUE, '2023-06-05', 'Approved for overtime during spring break.', 2050, '38763');
+INSERT INTO EMPLOYEE VALUES ('19312', 'Maryam Acosta', '77 Cedar St, Chicago, IL', '1988-07-30', '2013-11-05', 74000.00, '312-555-7890', '312-555-6789', 'Driver', FALSE, NULL, NULL, 1600, '47368');
+INSERT INTO EMPLOYEE VALUES ('83654', 'Reid Ho', '542 Maple St, Seattle, WA', '1992-09-18', '2016-02-12', 68500.00, '206-555-2468', '206-555-1357', 'Driver', TRUE, '2023-04-20', 'Approved for overtime during summer season.', 2300, '47368');
+INSERT INTO EMPLOYEE VALUES ('01826', 'Angela Steele', '787 Willow St, Austin, TX', '1989-10-10', '2018-01-15', 77000.00, '512-555-7890', '512-555-6789', 'Driver', FALSE, NULL, NULL, 1200, '47368');
+
 CREATE TABLE CERTIFICATION
 (
     CERT_NUMBER CHAR(5) NOT NULL,
