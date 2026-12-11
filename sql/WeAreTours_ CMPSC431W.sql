@@ -19,8 +19,8 @@ CREATE TABLE EMPLOYEE
 );
 
 -- drivers reports to monroe hayes, tour guides report to kaiser craig
--- avaliable for overtime: gabrielle valentine, akari pacheco, reid ho
--- not avaliable for overtime: luisa randall, maryam acosta, angela steele
+-- available for overtime: gabrielle valentine, akari pacheco, reid ho
+-- not available for overtime: luisa randall, maryam acosta, angela steele
 INSERT INTO EMPLOYEE VALUES ('38763', 'Kaiser Craig', '65 Main St, State College, PA', '1980-05-12', '2010-06-01', 145000.00, '814-555-1234', '814-555-5678', 'Administration', FALSE, NULL, NULL, 0, NULL); -- top of the company
 INSERT INTO EMPLOYEE VALUES ('47368', 'Monroe Hayes', '015 Oak St, Miami, FL', '1987-12-05', '2014-08-18', 120000.00, '305-555-9876', '305-555-4321', 'Administration', FALSE, NULL, NULL, 0, '38763'); -- reports to kaiser craig
 INSERT INTO EMPLOYEE VALUES ('02872', 'Luisa Randall', '1226 Oak Ave, Los Angeles, CA', '1985-11-23', '2012-09-15', 65000.00, '213-555-9876', '213-555-4321', 'Tour Guide', FALSE, NULL, NULL, 1850, '38763');
@@ -58,6 +58,8 @@ INSERT INTO CERTIFICATION VALUES ('C010', 'First Aid', NULL, '2026-03-05', '2029
 INSERT INTO CERTIFICATION VALUES ('C011', 'CPR', NULL, '2025-08-30', '2028-08-30', '83654');
 INSERT INTO CERTIFICATION VALUES ('C012', 'First Aid', NULL, '2024-04-12', '2027-04-12', '01826');
 INSERT INTO CERTIFICATION VALUES ('C013', 'CPR', NULL, '2025-10-18', '2027-10-18', '01826');
+INSERT INTO CERTIFICATION VALUES ('C014', 'First Aid', NULL, '2025-02-20', '2028-02-20', '19312');
+INSERT INTO CERTIFICATION VALUES ('C015', 'CPR', NULL, '2025-02-20', '2027-02-20', '19312');
 
 CREATE TABLE CUSTOMER
 (
@@ -195,7 +197,7 @@ CREATE TABLE MEDICAL_FACILITY
 );
 
 -- included a variety of medical facilities across different states and cities, one hospital in each tour city
--- also included some well-known medical centers to ensure that customers have access to high-quality healthcare services, conisdering customers different health needs and preferences
+-- also included some well-known medical centers to ensure that customers have access to high-quality healthcare services, considering customers different health needs and preferences
 -- included medical facilities that are open 24 hours to ensure that customers have access to medical care at any time, especially during emergencies
 -- these medical facilities are located in major cities and tourist destinations to ensure that customers have access to medical care while traveling
 -- researched actual medical facilities: names and addresses are real, phone numbers are placeholders
@@ -232,9 +234,9 @@ CREATE TABLE TOUR
 );
 
 -- tours T001-T008 have already taken place (before December 2026), so they  receive customer ratings
--- tours T009-T018 are upcoming in 2027, so their ratings stay empty until each tour end
+-- tours T009-T018 are upcoming in 2027, so their ratings stay empty until each tour ends
 -- no vehicle is assigned to two tours at the same time
-INSERT INTO TOUR VALUES ('T001', 'Penn State Prospective Athletes Tour', 1500.00, '2026-09-15', '2026-09-20', 'V001', 'State College', 'PA');
+INSERT INTO TOUR VALUES ('T001', 'Pennsylvania Prospective Athletes Tour', 1500.00, '2026-09-15', '2026-09-20', 'V001', 'State College', 'PA');
 INSERT INTO TOUR VALUES ('T002', 'Disney World Adventure', 2500.00, '2026-09-22', '2026-09-28', 'V002', 'Orlando', 'FL');
 INSERT INTO TOUR VALUES ('T003', 'California Coast Road Trip', 3000.00, '2026-10-01', '2026-10-11', 'V003', 'Los Angeles', 'CA');
 INSERT INTO TOUR VALUES ('T004', 'New York City Botanical Gardens Tour', 2000.00, '2026-10-05', '2026-10-10', 'V004', 'New York', 'NY');
@@ -268,7 +270,13 @@ CREATE TABLE SUBSTITUTION
     FOREIGN KEY(REPLACEMENT_EMPLOYEE_ID) REFERENCES EMPLOYEE(EMPLOYEE_ID)
 );
 
-INSERT INTO
+-- substitutions only happen on tours that already took place (T001-T008)
+-- the replacement employee is always someone already working on that tour (cross-trained crew)
+-- tour guides hold no CDL, so only another driver can cover a driving role
+INSERT INTO SUBSTITUTION VALUES ('S001', '2026-10-08', 'Tour Guide', 'Lead guide came down with the flu and could not finish the tour.', 'T003', '02872', '92297'); -- akari pacheco covers for luisa randall
+INSERT INTO SUBSTITUTION VALUES ('S002', '2026-10-25', 'Tour Guide', 'Guide sprained an ankle on a hiking trail.', 'T006', '62832', '83654'); -- reid ho (driver with first aid/cpr) covers guiding
+INSERT INTO SUBSTITUTION VALUES ('S003', '2026-11-12', 'Driver', 'Driver had a leg cramp at a stop and could not keep driving for the rest of the day.', 'T008', '01826', '19312'); -- relief driver maryam acosta (cdl b) takes over the bus
+
 CREATE TABLE TOUR_EXTENSION
 (
     EXTENSION_ID CHAR(5) NOT NULL,
@@ -280,8 +288,20 @@ CREATE TABLE TOUR_EXTENSION
     FOREIGN KEY(TOUR_ID) REFERENCES TOUR(TOUR_ID)
 );
 
+-- an extension adds 1-7 days and can only be approved if every driver on the tour is approved for overtime with at least 2,000 tour hours
+-- reid ho is the only driver who qualifies (approved, 2300 hours), maryam acosta and angela steele are not approved for overtime
+-- approved extensions are already reflected in the tour's return date (T002 was 9/22-9/26, T007 was 11/25-12/02)
+-- customers can also request an extension in advance for an upcoming tour (E005-E007), which is reviewed before the tour departs
+INSERT INTO TOUR_EXTENSION VALUES ('E001', '2026-09-24', 2, 'Approved', 'T002'); -- driver reid ho eligible, van V002 free
+INSERT INTO TOUR_EXTENSION VALUES ('E002', '2026-10-17', 2, 'Denied', 'T005');   -- driver maryam acosta not approved for overtime
+INSERT INTO TOUR_EXTENSION VALUES ('E003', '2026-11-13', 1, 'Denied', 'T008');   -- drivers angela steele and maryam acosta not approved for overtime
+INSERT INTO TOUR_EXTENSION VALUES ('E004', '2026-11-28', 3, 'Approved', 'T007'); -- driver reid ho eligible, off-road vehicle V007 free
+INSERT INTO TOUR_EXTENSION VALUES ('E005', '2026-12-01', 2, 'Pending', 'T014');  -- driver reid ho eligible, waiting on crew/vehicle check
+INSERT INTO TOUR_EXTENSION VALUES ('E006', '2026-12-08', 3, 'Pending', 'T016');  -- driver reid ho eligible, waiting on crew/vehicle check
+INSERT INTO TOUR_EXTENSION VALUES ('E007', '2026-11-30', 1, 'Denied', 'T013');   -- driver maryam acosta not approved for overtime
 
-CREATE TABLE WORKS_ON 
+
+CREATE TABLE WORKS_ON
 (
     EMPLOYEE_ID CHAR(5) NOT NULL,
     TOUR_ID CHAR(5) NOT NULL,
@@ -294,7 +314,53 @@ CREATE TABLE WORKS_ON
     FOREIGN KEY(TOUR_ID) REFERENCES TOUR(TOUR_ID)
 );
 
-CREATE TABLE BOOKS 
+-- drivers: maryam acosta (cdl b), angela steele (cdl b) and reid ho (cdl c)
+-- the bus (V001) needs a class b cdl, so only maryam acosta or angela steele can drive it, reid ho drives the class c vehicles
+-- no employee works two tours at the same time (T003/T004 and T009/T017 overlap, so they have different crews)
+-- every driver's cdl is valid for the whole tour (maryam acosta's cdl expires 2027-03-20, so she isn't scheduled after T013)
+-- luisa randall's first aid expires 2027-01-15, so she isn't scheduled on 2027 tours until she renews it
+-- T005 is a small suv tour run by one employee who is both driver and tour guide (maryam acosta holds a cdl + first aid and cpr)
+-- T003 (11 days) adds a second guide for part of the tour, and T008 (bus) carries a relief driver
+-- worked_overtime is TRUE only on the approved extensions (T002, T007), and NULL for upcoming tours that haven't happened yet
+INSERT INTO WORKS_ON VALUES ('19312', 'T001', 'Driver', '2026-09-15', '2026-09-20', FALSE);
+INSERT INTO WORKS_ON VALUES ('02872', 'T001', 'Tour Guide', '2026-09-15', '2026-09-20', FALSE);
+INSERT INTO WORKS_ON VALUES ('83654', 'T002', 'Driver', '2026-09-22', '2026-09-28', TRUE);
+INSERT INTO WORKS_ON VALUES ('62832', 'T002', 'Tour Guide', '2026-09-22', '2026-09-28', TRUE);
+INSERT INTO WORKS_ON VALUES ('01826', 'T003', 'Driver', '2026-10-01', '2026-10-11', FALSE);
+INSERT INTO WORKS_ON VALUES ('02872', 'T003', 'Tour Guide', '2026-10-01', '2026-10-08', FALSE); -- left the tour sick, see substitution S001
+INSERT INTO WORKS_ON VALUES ('92297', 'T003', 'Assistant Tour Guide', '2026-10-06', '2026-10-11', FALSE);
+INSERT INTO WORKS_ON VALUES ('83654', 'T004', 'Driver', '2026-10-05', '2026-10-10', FALSE);
+INSERT INTO WORKS_ON VALUES ('62832', 'T004', 'Tour Guide', '2026-10-05', '2026-10-10', FALSE);
+INSERT INTO WORKS_ON VALUES ('19312', 'T005', 'Driver and Tour Guide', '2026-10-15', '2026-10-20', FALSE);
+INSERT INTO WORKS_ON VALUES ('83654', 'T006', 'Driver', '2026-10-22', '2026-10-28', FALSE);
+INSERT INTO WORKS_ON VALUES ('62832', 'T006', 'Tour Guide', '2026-10-22', '2026-10-25', FALSE); -- sprained ankle, see substitution S002
+INSERT INTO WORKS_ON VALUES ('83654', 'T007', 'Driver', '2026-11-25', '2026-12-05', TRUE);
+INSERT INTO WORKS_ON VALUES ('92297', 'T007', 'Tour Guide', '2026-11-25', '2026-12-05', TRUE);
+INSERT INTO WORKS_ON VALUES ('01826', 'T008', 'Driver', '2026-11-10', '2026-11-15', FALSE);
+INSERT INTO WORKS_ON VALUES ('19312', 'T008', 'Relief Driver', '2026-11-10', '2026-11-15', FALSE);
+INSERT INTO WORKS_ON VALUES ('02872', 'T008', 'Tour Guide', '2026-11-10', '2026-11-15', FALSE);
+INSERT INTO WORKS_ON VALUES ('83654', 'T009', 'Driver', '2027-01-08', '2027-01-13', NULL);
+INSERT INTO WORKS_ON VALUES ('62832', 'T009', 'Tour Guide', '2027-01-08', '2027-01-13', NULL);
+INSERT INTO WORKS_ON VALUES ('19312', 'T010', 'Driver', '2027-01-20', '2027-01-25', NULL);
+INSERT INTO WORKS_ON VALUES ('62832', 'T010', 'Tour Guide', '2027-01-20', '2027-01-25', NULL);
+INSERT INTO WORKS_ON VALUES ('83654', 'T011', 'Driver', '2027-02-01', '2027-02-05', NULL);
+INSERT INTO WORKS_ON VALUES ('92297', 'T011', 'Tour Guide', '2027-02-01', '2027-02-05', NULL);
+INSERT INTO WORKS_ON VALUES ('01826', 'T012', 'Driver', '2027-02-10', '2027-02-15', NULL);
+INSERT INTO WORKS_ON VALUES ('62832', 'T012', 'Tour Guide', '2027-02-10', '2027-02-15', NULL);
+INSERT INTO WORKS_ON VALUES ('19312', 'T013', 'Driver', '2027-03-01', '2027-03-06', NULL);
+INSERT INTO WORKS_ON VALUES ('92297', 'T013', 'Tour Guide', '2027-03-01', '2027-03-06', NULL);
+INSERT INTO WORKS_ON VALUES ('83654', 'T014', 'Driver', '2027-03-10', '2027-03-15', NULL);
+INSERT INTO WORKS_ON VALUES ('92297', 'T014', 'Tour Guide', '2027-03-10', '2027-03-15', NULL);
+INSERT INTO WORKS_ON VALUES ('01826', 'T015', 'Driver', '2027-03-20', '2027-03-25', NULL);
+INSERT INTO WORKS_ON VALUES ('62832', 'T015', 'Tour Guide', '2027-03-20', '2027-03-25', NULL);
+INSERT INTO WORKS_ON VALUES ('83654', 'T016', 'Driver', '2027-05-01', '2027-05-06', NULL);
+INSERT INTO WORKS_ON VALUES ('92297', 'T016', 'Tour Guide', '2027-05-01', '2027-05-06', NULL);
+INSERT INTO WORKS_ON VALUES ('01826', 'T017', 'Driver', '2027-01-05', '2027-01-09', NULL);
+INSERT INTO WORKS_ON VALUES ('92297', 'T017', 'Tour Guide', '2027-01-05', '2027-01-09', NULL);
+INSERT INTO WORKS_ON VALUES ('01826', 'T018', 'Driver', '2027-04-10', '2027-04-15', NULL);
+INSERT INTO WORKS_ON VALUES ('62832', 'T018', 'Tour Guide', '2027-04-10', '2027-04-15', NULL);
+
+CREATE TABLE BOOKS
 (
     CUSTOMER_ID CHAR(7) NOT NULL,
     TOUR_ID CHAR(5) NOT NULL,
@@ -307,6 +373,46 @@ CREATE TABLE BOOKS
     FOREIGN KEY(TOUR_ID) REFERENCES TOUR(TOUR_ID)
 );
 
+-- amount paid depends on room type: double = base price, single = base + $300, triple = base - $150, suite = base + $750
+-- ratings are only given for tours that are over (T001-T008), upcoming tours (T009-T018) have NULL ratings
+-- every booking date is before the tour departs, and no customer is booked on two tours at the same time
+-- stephanie johnson (wheelchair) is only booked on vehicles with a wheelchair lift (V001,V002, V003)
+-- emily davis and benjamin harris (extra legroom) are only booked on vehicles with extra legroom (V001, V003, V006)
+-- no tour has more bookings than its vehicle's capacity
+INSERT INTO BOOKS VALUES ('3287230', 'T001', '2026-07-02', 'Single', 1800.00, 5);
+INSERT INTO BOOKS VALUES ('2623782', 'T001', '2026-07-20', 'Double', 1500.00, 4);
+INSERT INTO BOOKS VALUES ('9827364', 'T002', '2026-06-14', 'Suite', 3250.00, 5);
+INSERT INTO BOOKS VALUES ('8273648', 'T002', '2026-08-01', 'Double', 2500.00, 4);
+INSERT INTO BOOKS VALUES ('7268298', 'T003', '2026-07-10', 'Double', 3000.00, 5);
+INSERT INTO BOOKS VALUES ('7263847', 'T003', '2026-08-05', 'Triple', 2850.00, 4);
+INSERT INTO BOOKS VALUES ('7263849', 'T003', '2026-08-22', 'Single', 3300.00, 3);
+INSERT INTO BOOKS VALUES ('2623782', 'T004', '2026-08-15', 'Double', 2000.00, 5);
+INSERT INTO BOOKS VALUES ('8273648', 'T005', '2026-09-01', 'Single', 2100.00, 3);
+INSERT INTO BOOKS VALUES ('9283746', 'T005', '2026-09-10', 'Double', 1800.00, 2);
+INSERT INTO BOOKS VALUES ('3287230', 'T006', '2026-08-28', 'Double', 2200.00, 4);
+INSERT INTO BOOKS VALUES ('7263847', 'T006', '2026-09-03', 'Single', 2500.00, 3);
+INSERT INTO BOOKS VALUES ('8273645', 'T007', '2026-09-15', 'Suite', 3550.00, 5);
+INSERT INTO BOOKS VALUES ('9283746', 'T007', '2026-10-01', 'Double', 2800.00, 5);
+INSERT INTO BOOKS VALUES ('9283749', 'T008', '2026-09-20', 'Single', 2700.00, 4);
+INSERT INTO BOOKS VALUES ('9283746', 'T008', '2026-08-30', 'Triple', 2250.00, 4);
+INSERT INTO BOOKS VALUES ('9827364', 'T008', '2026-10-05', 'Double', 2400.00, 5);
+INSERT INTO BOOKS VALUES ('7268298', 'T009', '2026-10-12', 'Single', 3500.00, NULL);
+INSERT INTO BOOKS VALUES ('7263849', 'T009', '2026-10-30', 'Double', 3200.00, NULL);
+INSERT INTO BOOKS VALUES ('9283749', 'T010', '2026-11-02', 'Double', 2600.00, NULL);
+INSERT INTO BOOKS VALUES ('7263849', 'T010', '2026-11-05', 'Suite', 3350.00, NULL);
+INSERT INTO BOOKS VALUES ('2623782', 'T011', '2026-11-10', 'Single', 2400.00, NULL);
+INSERT INTO BOOKS VALUES ('8273648', 'T011', '2026-11-18', 'Double', 2100.00, NULL);
+INSERT INTO BOOKS VALUES ('8273645', 'T012', '2026-11-20', 'Double', 2300.00, NULL);
+INSERT INTO BOOKS VALUES ('7263847', 'T012', '2026-12-01', 'Single', 2600.00, NULL);
+INSERT INTO BOOKS VALUES ('3287230', 'T013', '2026-11-25', 'Double', 1900.00, NULL);
+INSERT INTO BOOKS VALUES ('9283749', 'T013', '2026-12-02', 'Triple', 1750.00, NULL);
+INSERT INTO BOOKS VALUES ('9827364', 'T014', '2026-11-15', 'Suite', 3450.00, NULL);
+INSERT INTO BOOKS VALUES ('8273645', 'T015', '2026-12-03', 'Triple', 2350.00, NULL);
+INSERT INTO BOOKS VALUES ('7263847', 'T016', '2026-12-05', 'Double', 2800.00, NULL);
+INSERT INTO BOOKS VALUES ('7263849', 'T016', '2026-12-09', 'Single', 3100.00, NULL);
+INSERT INTO BOOKS VALUES ('2623782', 'T017', '2026-10-20', 'Double', 3000.00, NULL);
+INSERT INTO BOOKS VALUES ('9283746', 'T018', '2026-12-10', 'Suite', 2950.00, NULL);
+
 
 CREATE TABLE EQUIPPED_WITH
 (
@@ -316,6 +422,48 @@ CREATE TABLE EQUIPPED_WITH
     FOREIGN KEY(VEHICLE_ID) REFERENCES VEHICLE(VEHICLE_ID),
     FOREIGN KEY(ACCOMMODATION_NAME) REFERENCES ACCOMMODATION(ACCOMMODATION_NAME)
 );
+
+-- larger vehicles carry more amenities, the bus (V001) has every accommodation
+-- only V001, V002 and V003 have a wheelchair lift, and only V001, V003 and V006 have extra legroom
+-- the off-road vehicle (V007) is built for rough terrain, so it only has the basics
+INSERT INTO EQUIPPED_WITH VALUES ('V001', 'Wi-Fi');
+INSERT INTO EQUIPPED_WITH VALUES ('V001', 'Air Conditioning');
+INSERT INTO EQUIPPED_WITH VALUES ('V001', 'Reclining Seats');
+INSERT INTO EQUIPPED_WITH VALUES ('V001', 'Restroom');
+INSERT INTO EQUIPPED_WITH VALUES ('V001', 'TV/Entertainment System');
+INSERT INTO EQUIPPED_WITH VALUES ('V001', 'Wheelchair Accessible');
+INSERT INTO EQUIPPED_WITH VALUES ('V001', 'Extra Legroom');
+INSERT INTO EQUIPPED_WITH VALUES ('V001', 'Power Outlets');
+INSERT INTO EQUIPPED_WITH VALUES ('V001', 'Overhead Storage');
+INSERT INTO EQUIPPED_WITH VALUES ('V001', 'Climate Control');
+INSERT INTO EQUIPPED_WITH VALUES ('V001', 'USB Charging Ports');
+INSERT INTO EQUIPPED_WITH VALUES ('V002', 'Wi-Fi');
+INSERT INTO EQUIPPED_WITH VALUES ('V002', 'Air Conditioning');
+INSERT INTO EQUIPPED_WITH VALUES ('V002', 'Wheelchair Accessible');
+INSERT INTO EQUIPPED_WITH VALUES ('V002', 'Climate Control');
+INSERT INTO EQUIPPED_WITH VALUES ('V002', 'USB Charging Ports');
+INSERT INTO EQUIPPED_WITH VALUES ('V003', 'Wi-Fi');
+INSERT INTO EQUIPPED_WITH VALUES ('V003', 'Air Conditioning');
+INSERT INTO EQUIPPED_WITH VALUES ('V003', 'Reclining Seats');
+INSERT INTO EQUIPPED_WITH VALUES ('V003', 'Wheelchair Accessible');
+INSERT INTO EQUIPPED_WITH VALUES ('V003', 'Extra Legroom');
+INSERT INTO EQUIPPED_WITH VALUES ('V003', 'Overhead Storage');
+INSERT INTO EQUIPPED_WITH VALUES ('V003', 'Climate Control');
+INSERT INTO EQUIPPED_WITH VALUES ('V003', 'USB Charging Ports');
+INSERT INTO EQUIPPED_WITH VALUES ('V004', 'Air Conditioning');
+INSERT INTO EQUIPPED_WITH VALUES ('V004', 'Power Outlets');
+INSERT INTO EQUIPPED_WITH VALUES ('V004', 'USB Charging Ports');
+INSERT INTO EQUIPPED_WITH VALUES ('V005', 'Air Conditioning');
+INSERT INTO EQUIPPED_WITH VALUES ('V005', 'Climate Control');
+INSERT INTO EQUIPPED_WITH VALUES ('V005', 'USB Charging Ports');
+INSERT INTO EQUIPPED_WITH VALUES ('V006', 'Wi-Fi');
+INSERT INTO EQUIPPED_WITH VALUES ('V006', 'Air Conditioning');
+INSERT INTO EQUIPPED_WITH VALUES ('V006', 'Reclining Seats');
+INSERT INTO EQUIPPED_WITH VALUES ('V006', 'TV/Entertainment System');
+INSERT INTO EQUIPPED_WITH VALUES ('V006', 'Extra Legroom');
+INSERT INTO EQUIPPED_WITH VALUES ('V006', 'Power Outlets');
+INSERT INTO EQUIPPED_WITH VALUES ('V007', 'Air Conditioning');
+INSERT INTO EQUIPPED_WITH VALUES ('V007', 'USB Charging Ports');
 
 
 CREATE TABLE STOPS_AT
@@ -330,4 +478,43 @@ CREATE TABLE STOPS_AT
     FOREIGN KEY(TOUR_ID) REFERENCES TOUR(TOUR_ID),
     FOREIGN KEY(CITY_NAME, STATE) REFERENCES CITY(CITY_NAME, STATE)
 );
+
+-- stop 1 is always the tour's start city on its departure date, every tour returns there at the end
+-- every arrival date falls between the tour's departure and return dates
+-- some cities (philadelphia, allentown, houston, austin, etc.) appear on several tours, which is useful for medical facility lookups by stop
+INSERT INTO STOPS_AT VALUES ('T001', 'State College', 'PA', 1, '2026-09-15', TRUE);
+INSERT INTO STOPS_AT VALUES ('T001', 'Pittsburgh', 'PA', 2, '2026-09-17', TRUE);
+INSERT INTO STOPS_AT VALUES ('T001', 'Philadelphia', 'PA', 3, '2026-09-18', TRUE);
+INSERT INTO STOPS_AT VALUES ('T001', 'Allentown', 'PA', 4, '2026-09-19', FALSE);
+INSERT INTO STOPS_AT VALUES ('T002', 'Orlando', 'FL', 1, '2026-09-22', TRUE);
+INSERT INTO STOPS_AT VALUES ('T002', 'Miami', 'FL', 2, '2026-09-26', TRUE);
+INSERT INTO STOPS_AT VALUES ('T003', 'Los Angeles', 'CA', 1, '2026-10-01', TRUE);
+INSERT INTO STOPS_AT VALUES ('T003', 'San Diego', 'CA', 2, '2026-10-03', TRUE);
+INSERT INTO STOPS_AT VALUES ('T003', 'San Francisco', 'CA', 3, '2026-10-07', TRUE);
+INSERT INTO STOPS_AT VALUES ('T004', 'New York', 'NY', 1, '2026-10-05', TRUE);
+INSERT INTO STOPS_AT VALUES ('T004', 'Philadelphia', 'PA', 2, '2026-10-08', FALSE);
+INSERT INTO STOPS_AT VALUES ('T005', 'Chicago', 'IL', 1, '2026-10-15', TRUE);
+INSERT INTO STOPS_AT VALUES ('T006', 'Seattle', 'WA', 1, '2026-10-22', TRUE);
+INSERT INTO STOPS_AT VALUES ('T007', 'Denver', 'CO', 1, '2026-11-25', TRUE);
+INSERT INTO STOPS_AT VALUES ('T008', 'Austin', 'TX', 1, '2026-11-10', TRUE);
+INSERT INTO STOPS_AT VALUES ('T008', 'Houston', 'TX', 2, '2026-11-12', TRUE);
+INSERT INTO STOPS_AT VALUES ('T008', 'Dallas', 'TX', 3, '2026-11-13', TRUE);
+INSERT INTO STOPS_AT VALUES ('T009', 'San Francisco', 'CA', 1, '2027-01-08', TRUE);
+INSERT INTO STOPS_AT VALUES ('T010', 'Las Vegas', 'NV', 1, '2027-01-20', TRUE);
+INSERT INTO STOPS_AT VALUES ('T010', 'Phoenix', 'AZ', 2, '2027-01-23', TRUE);
+INSERT INTO STOPS_AT VALUES ('T011', 'Boston', 'MA', 1, '2027-02-01', TRUE);
+INSERT INTO STOPS_AT VALUES ('T011', 'New York', 'NY', 2, '2027-02-03', TRUE);
+INSERT INTO STOPS_AT VALUES ('T012', 'Washington', 'DC', 1, '2027-02-10', TRUE);
+INSERT INTO STOPS_AT VALUES ('T012', 'Philadelphia', 'PA', 2, '2027-02-13', TRUE);
+INSERT INTO STOPS_AT VALUES ('T013', 'Philadelphia', 'PA', 1, '2027-03-01', TRUE);
+INSERT INTO STOPS_AT VALUES ('T013', 'Allentown', 'PA', 2, '2027-03-04', FALSE);
+INSERT INTO STOPS_AT VALUES ('T014', 'Houston', 'TX', 1, '2027-03-10', TRUE);
+INSERT INTO STOPS_AT VALUES ('T014', 'Austin', 'TX', 2, '2027-03-13', TRUE);
+INSERT INTO STOPS_AT VALUES ('T015', 'Phoenix', 'AZ', 1, '2027-03-20', TRUE);
+INSERT INTO STOPS_AT VALUES ('T015', 'Las Vegas', 'NV', 2, '2027-03-23', TRUE);
+INSERT INTO STOPS_AT VALUES ('T016', 'San Diego', 'CA', 1, '2027-05-01', TRUE);
+INSERT INTO STOPS_AT VALUES ('T016', 'Los Angeles', 'CA', 2, '2027-05-04', TRUE);
+INSERT INTO STOPS_AT VALUES ('T017', 'Dallas', 'TX', 1, '2027-01-05', TRUE);
+INSERT INTO STOPS_AT VALUES ('T017', 'Austin', 'TX', 2, '2027-01-07', FALSE);
+INSERT INTO STOPS_AT VALUES ('T018', 'Atlanta', 'GA', 1, '2027-04-10', TRUE);
 
